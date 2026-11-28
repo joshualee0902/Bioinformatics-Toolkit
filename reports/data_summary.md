@@ -1,0 +1,19 @@
+| Step | Split | Sequences |
+|---|---|---|
+| raw | test | 25,000 |
+| raw | train | 75,000 |
+| only_ACGTN_characters | test | 25,000 |
+| only_ACGTN_characters | train | 75,000 |
+| n_fraction_within_limit | test | 25,000 |
+| n_fraction_within_limit | train | 75,000 |
+| length_in_range | test | 25,000 |
+| length_in_range | train | 75,000 |
+| dup_within_test_kept_untouched | test | 3 |
+| removed_train_overlapping_test | train | 34 |
+| removed_train_conflicting_labels | train | 0 |
+| removed_train_duplicates | train | 44 |
+| after_dedup | test | 25,000 |
+| after_dedup | train | 74,922 |
+| final | test | 25,000 |
+| final | train | 67,429 |
+| final | val | 7,493 |
