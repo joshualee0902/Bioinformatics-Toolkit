@@ -62,6 +62,25 @@ Pipeline (`biotoolkit/data.py`, settings in `configs/data.yaml`):
 Row counts at each step, read from the `pipeline_log` table:
 
 <!-- DATA:START -->
+| Step | Split | Sequences |
+|---|---|---|
+| raw | test | 25,000 |
+| raw | train | 75,000 |
+| only_ACGTN_characters | test | 25,000 |
+| only_ACGTN_characters | train | 75,000 |
+| n_fraction_within_limit | test | 25,000 |
+| n_fraction_within_limit | train | 75,000 |
+| length_in_range | test | 25,000 |
+| length_in_range | train | 75,000 |
+| dup_within_test_kept_untouched | test | 3 |
+| removed_train_overlapping_test | train | 34 |
+| removed_train_conflicting_labels | train | 0 |
+| removed_train_duplicates | train | 44 |
+| after_dedup | test | 25,000 |
+| after_dedup | train | 74,922 |
+| final | test | 25,000 |
+| final | train | 67,429 |
+| final | val | 7,493 |
 <!-- DATA:END -->
 
 ## Methods
@@ -138,6 +157,37 @@ Training (`biotoolkit/models/neural.py`):
 ## Results
 
 <!-- RESULTS:START -->
+## Main results (test set = official benchmark test split)
+
+| Experiment | Model | Seeds | Val AUROC | Test AUROC | Test AUROC 95% CI | Test AUPRC | Test accuracy | Test F1 |
+|---|---|---|---|---|---|---|---|---|
+| `majority` | majority | 3 | 0.5000 ± 0.0000 | **0.5000 ± 0.0000** | [0.5000, 0.5000] | 0.5000 ± 0.0000 | 0.5000 ± 0.0000 | 0.0000 ± 0.0000 |
+| `gc_lr` | gc_lr | 3 | 0.8363 ± 0.0000 | **0.8404 ± 0.0000** | [0.8351, 0.8451] | 0.8373 ± 0.0000 | 0.7458 ± 0.0000 | 0.7413 ± 0.0000 |
+| `kmer_lr` | kmer_lr | 3 | 0.9647 ± 0.0000 | **0.9638 ± 0.0000** | [0.9617, 0.9658] | 0.9644 ± 0.0000 | 0.9009 ± 0.0000 | 0.9007 ± 0.0000 |
+| `gbt` | gbt | 3 | 0.9845 ± 0.0000 | **0.9839 ± 0.0001** | [0.9826, 0.9852] | 0.9857 ± 0.0001 | 0.9432 ± 0.0001 | 0.9431 ± 0.0001 |
+| `lstm` | lstm | 3 | 0.9556 ± 0.0009 | **0.9543 ± 0.0003** | [0.9519, 0.9566] | 0.9557 ± 0.0016 | 0.8821 ± 0.0064 | 0.8829 ± 0.0016 |
+| `cnn` | cnn | 3 | 0.9714 ± 0.0011 | **0.9695 ± 0.0012** | [0.9677, 0.9713] | 0.9709 ± 0.0013 | 0.8931 ± 0.0147 | 0.8916 ± 0.0167 |
+| `cnn_lstm` | cnn_lstm | 3 | 0.9677 ± 0.0001 | **0.9658 ± 0.0002** | [0.9638, 0.9678] | 0.9670 ± 0.0005 | 0.9000 ± 0.0034 | 0.8965 ± 0.0052 |
+
+## Ablations
+
+| Experiment | Model | Seeds | Val AUROC | Test AUROC | Test AUROC 95% CI | Test AUPRC | Test accuracy | Test F1 |
+|---|---|---|---|---|---|---|---|---|
+| `cnn_len100` | cnn | 3 | 0.9388 ± 0.0026 | **0.9349 ± 0.0003** | [0.9321, 0.9380] | 0.9376 ± 0.0004 | 0.8378 ± 0.0149 | 0.8205 ± 0.0265 |
+| `cnn_len50` | cnn | 3 | 0.8982 ± 0.0010 | **0.8909 ± 0.0008** | [0.8870, 0.8948] | 0.8957 ± 0.0009 | 0.7906 ± 0.0096 | 0.7701 ± 0.0300 |
+| `cnn_rc` | cnn | 3 | 0.9642 ± 0.0006 | **0.9618 ± 0.0004** | [0.9596, 0.9639] | 0.9625 ± 0.0005 | 0.8943 ± 0.0032 | 0.8951 ± 0.0028 |
+| `kmer_lr_k3` | kmer_lr | 3 | 0.9382 ± 0.0000 | **0.9373 ± 0.0000** | [0.9345, 0.9403] | 0.9366 ± 0.0000 | 0.8633 ± 0.0000 | 0.8618 ± 0.0000 |
+| `kmer_lr_k4` | kmer_lr | 3 | 0.9498 ± 0.0000 | **0.9484 ± 0.0000** | [0.9458, 0.9511] | 0.9484 ± 0.0000 | 0.8784 ± 0.0000 | 0.8767 ± 0.0000 |
+| `kmer_lr_k5` | kmer_lr | 3 | 0.9597 ± 0.0000 | **0.9582 ± 0.0000** | [0.9559, 0.9604] | 0.9589 ± 0.0000 | 0.8924 ± 0.0000 | 0.8917 ± 0.0000 |
+| `kmer_lr_k6` | kmer_lr | 3 | 0.9637 ± 0.0000 | **0.9630 ± 0.0000** | [0.9609, 0.9650] | 0.9638 ± 0.0000 | 0.8991 ± 0.0000 | 0.8988 ± 0.0000 |
+| `lstm_l1_h32` | lstm | 3 | 0.9380 ± 0.0034 | **0.9380 ± 0.0028** | [0.9351, 0.9407] | 0.9383 ± 0.0024 | 0.8587 ± 0.0089 | 0.8618 ± 0.0044 |
+| `lstm_l2_h32` | lstm | 3 | 0.9505 ± 0.0039 | **0.9496 ± 0.0041** | [0.9471, 0.9520] | 0.9491 ± 0.0042 | 0.8715 ± 0.0088 | 0.8680 ± 0.0158 |
+| `lstm_l2_h64` | lstm | 3 | 0.9312 ± 0.0556 | **0.9295 ± 0.0574** | [0.9266, 0.9324] | 0.9303 ± 0.0599 | 0.8553 ± 0.0668 | 0.8544 ± 0.0715 |
+| `lstm_len100` | lstm | 3 | 0.9301 ± 0.0046 | **0.9291 ± 0.0053** | [0.9261, 0.9322] | 0.9332 ± 0.0050 | 0.8492 ± 0.0081 | 0.8492 ± 0.0041 |
+| `lstm_len50` | lstm | 3 | 0.8841 ± 0.0044 | **0.8821 ± 0.0033** | [0.8780, 0.8861] | 0.8894 ± 0.0044 | 0.7964 ± 0.0034 | 0.7938 ± 0.0070 |
+| `lstm_rc` | lstm | 3 | 0.9445 ± 0.0036 | **0.9429 ± 0.0023** | [0.9400, 0.9456] | 0.9439 ± 0.0031 | 0.8666 ± 0.0079 | 0.8689 ± 0.0037 |
+
+Mean ± sample std across seeds. The 95% CI is the percentile bootstrap (1,000 resamples of the test set) on test AUROC, averaged across seeds.
 <!-- RESULTS:END -->
 
 ![ROC curves](reports/roc_curves.png)
@@ -148,6 +198,59 @@ Training (`biotoolkit/models/neural.py`):
 ## Does the model learn codon periodicity?
 
 <!-- INTERPRETATION:START -->
+### Period-3 (codon) signal in saliency
+
+| Model | Group | Sequences | Period-3 score | Shuffled null mean (95th pct) | p-value |
+|---|---|---|---|---|---|
+| `lstm` | coding (true positives) | 867 | 1.70 | 0.99 (1.05) | 0.0050 |
+| `lstm` | non-coding (true negatives) | 921 | 1.01 | 1.00 (1.06) | 0.4478 |
+| `cnn` | coding (true positives) | 802 | 1.69 | 1.01 (1.06) | 0.0050 |
+| `cnn` | non-coding (true negatives) | 978 | 0.91 | 1.00 (1.05) | 0.9950 |
+
+Period-3 score = power at frequency 1/3 divided by the median power at the other frequencies (1 means no peak). The null shuffles positions within each saliency map 200 times. Sequences: a seeded random sample of 2,000 test sequences.
+
+- `lstm`: **A period-3 signal was found** in saliency on correctly classified coding sequences (score 1.70 vs. 1.01 on non-coding, p = 0.0050, threshold 0.01). For reference, the GC indicator of the input DNA itself scores 4.23 on coding and 1.11 on non-coding sequences.
+- `cnn`: **A period-3 signal was found** in saliency on correctly classified coding sequences (score 1.69 vs. 0.91 on non-coding, p = 0.0050, threshold 0.01). For reference, the GC indicator of the input DNA itself scores 4.40 on coding and 1.13 on non-coding sequences.
+
+### Top features: `kmer_lr` (coefficient (positive = coding))
+
+| Rank | Feature | Importance |
+|---|---|---|
+| 1 | `GAAGA` | 1.27 |
+| 2 | `TGAAGA` (involves a stop codon) | 1.109 |
+| 3 | `AAA` | -1.043 |
+| 4 | `AAAAAA` | -1.029 |
+| 5 | `CGA` | 1.014 |
+| 6 | `AAAA` | -1 |
+| 7 | `AAAAA` | -0.9981 |
+| 8 | `GAATGT` | 0.948 |
+| 9 | `TTT` | -0.93 |
+| 10 | `TAG` (involves a stop codon) | -0.9202 |
+| 11 | `TAA` (involves a stop codon) | -0.9129 |
+| 12 | `GGTGGG` | -0.8742 |
+| 13 | `GAAGAT` | 0.8302 |
+| 14 | `TCG` | 0.8236 |
+| 15 | `AGGG` | -0.8098 |
+
+### Top features: `gbt` (total gain)
+
+| Rank | Feature | Importance |
+|---|---|---|
+| 1 | `longest_stop_free_aa` (involves a stop codon) | 1.52e+05 |
+| 2 | `gc_fraction` | 4.703e+04 |
+| 3 | `CGG` | 2.494e+04 |
+| 4 | `CCG` | 2.426e+04 |
+| 5 | `TTT` | 2.193e+04 |
+| 6 | `stop_density_frame0` (involves a stop codon) | 2.096e+04 |
+| 7 | `stop_density_frame2` (involves a stop codon) | 2.018e+04 |
+| 8 | `TAA` (involves a stop codon) | 1.553e+04 |
+| 9 | `CGA` | 1.442e+04 |
+| 10 | `stop_density_frame1` (involves a stop codon) | 1.341e+04 |
+| 11 | `TAG` (involves a stop codon) | 8458 |
+| 12 | `CGC` | 6898 |
+| 13 | `codon_TGA_frame0` (involves a stop codon) | 6287 |
+| 14 | `codon_TGA_frame1` (involves a stop codon) | 6217 |
+| 15 | `codon_TAA_frame0` (involves a stop codon) | 6215 |
 <!-- INTERPRETATION:END -->
 
 ![Periodicity spectrum](reports/periodicity_spectrum.png)
